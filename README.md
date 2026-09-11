@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/daksh-mehra-12/Hirelogix-iss/actions"><img src="https://img.shields.io/badge/Test%20Suite-42%20Passed-brightgreen.svg?style=for-the-badge&logo=pytest" alt="Test Suite" /></a>
+  <a href="https://github.com/daksh-mehra-12/Hirelogix-/actions"><img src="https://img.shields.io/badge/Test%20Suite-42%20Passed-brightgreen.svg?style=for-the-badge&logo=pytest" alt="Test Suite" /></a>
   <a href="https://fastapi.tiangolo.com/"><img src="https://img.shields.io/badge/FastAPI-0.115+-009688.svg?style=for-the-badge&logo=fastapi&logoColor=white" alt="FastAPI" /></a>
   <a href="https://react.dev/"><img src="https://img.shields.io/badge/React%2018-SPA-61DAFB.svg?style=for-the-badge&logo=react&logoColor=black" alt="React 18" /></a>
   <a href="https://vitejs.dev/"><img src="https://img.shields.io/badge/Vite%208-Bundler-646CFF.svg?style=for-the-badge&logo=vite&logoColor=white" alt="Vite" /></a>
@@ -214,7 +214,7 @@ Manage technical skills, target roles, preferred work modes (Remote, Hybrid, Ons
 ## 📁 Repository Structure
 
 ```text
-Hirelogix-iss/
+Hirelogix/
 ├── backend/
 │   ├── app.py                    # Server initialization entry point
 │   ├── main.py                   # FastAPI app, CORS middleware & SPA static mount
@@ -280,8 +280,8 @@ Hirelogix-iss/
 
 ```bash
 # Clone the repository
-git clone https://github.com/daksh-mehra-12/Hirelogix-iss.git
-cd Hirelogix-iss
+git clone https://github.com/daksh-mehra-12/Hirelogix-.git
+cd Hirelogix-
 
 # Create and activate a virtual environment
 # Windows (PowerShell):

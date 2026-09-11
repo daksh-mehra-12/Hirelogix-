@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/png" href="/logo.png" />
+    <link rel="apple-touch-icon" href="/logo.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HireLogix — Holographic Resume Scanner & Career Intelligence</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+      (function() {
+        try {
+          var savedTheme = localStorage.getItem('hirelogix_theme') || localStorage.getItem('jobpilot_theme');
+          var isDark = true;
+          if (savedTheme === 'light') {
+            isDark = false;
+          } else if (savedTheme === 'system') {
+            isDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          }
+          var root = document.documentElement;
+          if (isDark) {
+            root.classList.add('dark');
+            root.classList.remove('light');
+            root.setAttribute('data-theme', 'dark');
+            root.style.colorScheme = 'dark';
+          } else {
+            root.classList.add('light');
+            root.classList.remove('dark');
+            root.setAttribute('data-theme', 'light');
+            root.style.colorScheme = 'light';
+          }
+
+          var accents = {
+            coral: {
+              light: { a: '#C2410C', h: '#9A3412', d: '#7C2D12', s: '#FFEDD5', g: 'rgba(194, 65, 12, 0.16)' },
+              dark: { a: '#FF6B4A', h: '#FF8065', d: '#D94F35', s: 'rgba(255, 107, 74, 0.15)', g: 'rgba(255, 107, 74, 0.25)' }
+            },
+            violet: {
+              light: { a: '#6D28D9', h: '#5B21B6', d: '#4C1D95', s: '#EDE9FE', g: 'rgba(109, 40, 217, 0.16)' },
+              dark: { a: '#8B5CF6', h: '#A78BFA', d: '#7C3AED', s: 'rgba(139, 92, 246, 0.15)', g: 'rgba(139, 92, 246, 0.25)' }
+            },
+            cyan: {
+              light: { a: '#0E7490', h: '#155E75', d: '#164E63', s: '#CFFAFE', g: 'rgba(14, 116, 144, 0.16)' },
+              dark: { a: '#06B6D4', h: '#22D3EE', d: '#0891B2', s: 'rgba(6, 182, 212, 0.15)', g: 'rgba(6, 182, 212, 0.25)' }
+            },
+            amber: {
+              light: { a: '#B45309', h: '#92400E', d: '#78350F', s: '#FEF3C7', g: 'rgba(180, 83, 9, 0.16)' },
+              dark: { a: '#F59E0B', h: '#FBBF24', d: '#D97706', s: 'rgba(245, 158, 11, 0.15)', g: 'rgba(245, 158, 11, 0.25)' }
+            },
+            emerald: {
+              light: { a: '#047857', h: '#065F46', d: '#064E3B', s: '#D1FAE5', g: 'rgba(4, 120, 87, 0.16)' },
+              dark: { a: '#10B981', h: '#34D399', d: '#059669', s: 'rgba(16, 185, 129, 0.15)', g: 'rgba(16, 185, 129, 0.25)' }
+            }
+          };
+
+          var savedAccent = localStorage.getItem('hirelogix_accent_color') || 'coral';
+          var palette = accents[savedAccent] || accents.coral;
+          var colors = isDark ? palette.dark : palette.light;
+          root.style.setProperty('--accent', colors.a);
+          root.style.setProperty('--accent-hover', colors.h);
+          root.style.setProperty('--accent-dark', colors.d);
+          root.style.setProperty('--accent-soft', colors.s);
+          root.style.setProperty('--accent-glow', colors.g);
+          root.setAttribute('data-accent', savedAccent);
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="antialiased overflow-x-hidden selection:bg-coral-accent/30 selection:text-coral-accent">
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

@@ -1,0 +1,8 @@
+.git
+.aistudio
+data
+node_modules
+dist
+.env*
+*.pem
+*service-account*.json

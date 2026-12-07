@@ -1,0 +1,230 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // =========================================================================
+    // Reusable Hardened Security Primitives
+    // =========================================================================
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isVerified() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isBoundedStringList(arr, maxItems) {
+      return arr is list && arr.size() <= maxItems && (arr.size() == 0 || (arr[0] is string && arr[0].size() <= 80));
+    }
+
+    function parentUserExists(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId));
+    }
+
+    // =========================================================================
+    // Validation Blueprints (Synchronized verbatim with firebase-blueprint.json)
+    // =========================================================================
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'name', 'email', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'name', 'email', 'targetRole', 'location', 'skills', 'theme', 'accentColor', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.uid == request.auth.uid
+        && data.uid == userId
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 180
+        && (!('targetRole' in data) || (data.targetRole is string && data.targetRole.size() <= 120))
+        && (!('location' in data) || (data.location is string && data.location.size() <= 120))
+        && (!('skills' in data) || isBoundedStringList(data.skills, 40))
+        && (!('theme' in data) || (data.theme is string && data.theme.size() <= 16 && data.theme in ['dark', 'light', 'system']))
+        && (!('accentColor' in data) || (data.accentColor is string && data.accentColor.size() <= 32))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidResumeRecord(data, userId, resumeId) {
+      return data.keys().hasAll(['id', 'userId', 'filename', 'candidateName', 'targetRole', 'overallScore', 'skills', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'userId', 'filename', 'candidateName', 'targetRole', 'overallScore', 'skills', 'summary', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && data.id == resumeId
+        && isValidId(data.userId)
+        && data.userId == request.auth.uid
+        && data.userId == userId
+        && data.filename is string && data.filename.size() >= 1 && data.filename.size() <= 200
+        && data.candidateName is string && data.candidateName.size() >= 1 && data.candidateName.size() <= 120
+        && data.targetRole is string && data.targetRole.size() >= 1 && data.targetRole.size() <= 120
+        && (data.overallScore is int || data.overallScore is float) && data.overallScore >= 0 && data.overallScore <= 100
+        && isBoundedStringList(data.skills, 60)
+        && (!('summary' in data) || (data.summary is string && data.summary.size() <= 2000))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidJobApplication(data, userId, appId) {
+      return data.keys().hasAll(['id', 'userId', 'jobId', 'title', 'company', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'userId', 'jobId', 'title', 'company', 'location', 'jobUrl', 'status', 'matchScore', 'notes', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && data.id == appId
+        && isValidId(data.userId)
+        && data.userId == request.auth.uid
+        && data.userId == userId
+        && isValidId(data.jobId)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 180
+        && data.company is string && data.company.size() >= 1 && data.company.size() <= 140
+        && (!('location' in data) || (data.location is string && data.location.size() <= 140))
+        && (!('jobUrl' in data) || (data.jobUrl is string && data.jobUrl.size() <= 500))
+        && data.status is string && data.status.size() <= 24 && data.status in ['Saved', 'Applied', 'Interview', 'Offer', 'Archived']
+        && (!('matchScore' in data) || ((data.matchScore is int || data.matchScore is float) && data.matchScore >= 0 && data.matchScore <= 100))
+        && (!('notes' in data) || (data.notes is string && data.notes.size() <= 1000))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidIntelReport(data, userId, reportId) {
+      return data.keys().hasAll(['id', 'userId', 'query', 'role', 'markdown', 'sourceCount', 'createdAt'])
+        && data.keys().hasOnly(['id', 'userId', 'query', 'role', 'location', 'markdown', 'sourceCount', 'createdAt'])
+        && isValidId(data.id)
+        && data.id == reportId
+        && isValidId(data.userId)
+        && data.userId == request.auth.uid
+        && data.userId == userId
+        && data.query is string && data.query.size() >= 1 && data.query.size() <= 240
+        && data.role is string && data.role.size() >= 1 && data.role.size() <= 120
+        && (!('location' in data) || (data.location is string && data.location.size() <= 120))
+        && data.markdown is string && data.markdown.size() >= 1 && data.markdown.size() <= 16000
+        && (data.sourceCount is int || data.sourceCount is float) && data.sourceCount >= 0 && data.sourceCount <= 50
+        && data.createdAt is timestamp;
+    }
+
+    // =========================================================================
+    // Collection Rules
+    // =========================================================================
+    match /users/{userId} {
+      // PII strictly isolated to verified owner; blanket user enumeration denied
+      allow get: if isVerifiedOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().email == existing().email
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: Update profile details
+          incoming().diff(existing()).affectedKeys().hasOnly(['name', 'targetRole', 'location', 'skills', 'updatedAt'])
+          // Action: Update theme and UI preferences
+          || incoming().diff(existing()).affectedKeys().hasOnly(['theme', 'accentColor', 'updatedAt'])
+        );
+
+      allow delete: if isVerifiedOwner(userId) && isValidId(userId);
+
+      // Subcollection: Resumes
+      match /resumes/{resumeId} {
+        allow get: if isVerifiedOwner(userId) && isValidId(userId) && isValidId(resumeId);
+        allow list: if isVerifiedOwner(userId) && resource.data.userId == request.auth.uid;
+
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(resumeId)
+          && isValidResumeRecord(incoming(), userId, resumeId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && parentUserExists(userId);
+
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(resumeId)
+          && isValidResumeRecord(incoming(), userId, resumeId)
+          && incoming().id == existing().id
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && parentUserExists(userId)
+          && (
+            // Action: Refresh analyzed resume summary
+            incoming().diff(existing()).affectedKeys().hasOnly(['candidateName', 'targetRole', 'overallScore', 'skills', 'summary', 'updatedAt'])
+          );
+
+        allow delete: if isVerifiedOwner(userId) && isValidId(userId) && isValidId(resumeId);
+      }
+
+      // Subcollection: Job Applications
+      match /applications/{appId} {
+        allow get: if isVerifiedOwner(userId) && isValidId(userId) && isValidId(appId);
+        allow list: if isVerifiedOwner(userId) && resource.data.userId == request.auth.uid;
+
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(appId)
+          && isValidJobApplication(incoming(), userId, appId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && parentUserExists(userId);
+
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(appId)
+          && isValidJobApplication(incoming(), userId, appId)
+          && existing().status != 'Archived'
+          && incoming().id == existing().id
+          && incoming().userId == existing().userId
+          && incoming().jobId == existing().jobId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && parentUserExists(userId)
+          && (
+            // Action: Advance pipeline stage
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+            // Action: Update application notes and score
+            || incoming().diff(existing()).affectedKeys().hasOnly(['notes', 'status', 'matchScore', 'updatedAt'])
+          );
+
+        allow delete: if isVerifiedOwner(userId) && isValidId(userId) && isValidId(appId);
+      }
+
+      // Subcollection: Saved Market Intel Reports (immutable after creation)
+      match /intelReports/{reportId} {
+        allow get: if isVerifiedOwner(userId) && isValidId(userId) && isValidId(reportId);
+        allow list: if isVerifiedOwner(userId) && resource.data.userId == request.auth.uid;
+
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(reportId)
+          && isValidIntelReport(incoming(), userId, reportId)
+          && incoming().createdAt == request.time
+          && parentUserExists(userId);
+
+        allow update: if false;
+        allow delete: if isVerifiedOwner(userId) && isValidId(userId) && isValidId(reportId);
+      }
+    }
+  }
+}

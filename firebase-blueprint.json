@@ -1,0 +1,260 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated candidate profile and UI preferences stored under the user's UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the owner."
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Candidate display name."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 180,
+          "description": "Candidate verified email address (PII, owner-only)."
+        },
+        "targetRole": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Primary target job title."
+        },
+        "location": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Preferred job location."
+        },
+        "skills": {
+          "type": "array",
+          "description": "Bounded list of candidate technical skills (max 40)."
+        },
+        "theme": {
+          "type": "string",
+          "enum": ["dark", "light", "system"],
+          "maxLength": 16,
+          "description": "Selected UI theme."
+        },
+        "accentColor": {
+          "type": "string",
+          "maxLength": 32,
+          "description": "Selected accent color palette key."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": ["uid", "name", "email", "createdAt", "updatedAt"]
+    },
+    "ResumeRecord": {
+      "title": "ResumeRecord",
+      "description": "Analyzed resume summary synchronized to Firestore for cross-device persistence.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique resume record identifier."
+        },
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase Auth UID."
+        },
+        "filename": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Original resume filename."
+        },
+        "candidateName": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Extracted candidate name."
+        },
+        "targetRole": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Detected target career role."
+        },
+        "overallScore": {
+          "type": "number",
+          "description": "ATS readiness score from 0 to 100."
+        },
+        "skills": {
+          "type": "array",
+          "description": "Bounded list of extracted skills (max 60)."
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 2000,
+          "description": "Executive resume diagnostic summary."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": ["id", "userId", "filename", "candidateName", "targetRole", "overallScore", "skills", "createdAt", "updatedAt"]
+    },
+    "JobApplication": {
+      "title": "JobApplication",
+      "description": "Saved or applied job record tracked in the user's career pipeline.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique application record ID."
+        },
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase Auth UID."
+        },
+        "jobId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Sanitized job identifier."
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 180,
+          "description": "Job role title."
+        },
+        "company": {
+          "type": "string",
+          "maxLength": 140,
+          "description": "Employer company name."
+        },
+        "location": {
+          "type": "string",
+          "maxLength": 140,
+          "description": "Job location."
+        },
+        "jobUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "External application URL."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Saved", "Applied", "Interview", "Offer", "Archived"],
+          "maxLength": 24,
+          "description": "Pipeline stage (Archived is terminal)."
+        },
+        "matchScore": {
+          "type": "number",
+          "description": "Job match score from 0 to 100."
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Candidate notes for this application."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": ["id", "userId", "jobId", "title", "company", "status", "createdAt", "updatedAt"]
+    },
+    "MarketIntelReport": {
+      "title": "MarketIntelReport",
+      "description": "Saved Google Search-grounded career market intelligence briefing.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique report ID."
+        },
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase Auth UID."
+        },
+        "query": {
+          "type": "string",
+          "maxLength": 240,
+          "description": "Search-grounded intel prompt query."
+        },
+        "role": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Target role investigated."
+        },
+        "location": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Target market location."
+        },
+        "markdown": {
+          "type": "string",
+          "maxLength": 16000,
+          "description": "Grounded markdown report body."
+        },
+        "sourceCount": {
+          "type": "number",
+          "description": "Number of grounded web sources cited (0..50)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        }
+      },
+      "required": ["id", "userId", "query", "role", "markdown", "sourceCount", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private candidate profile and preferences document strictly owned by userId."
+    },
+    "/users/{userId}/resumes/{resumeId}": {
+      "schema": { "$ref": "#/entities/ResumeRecord" },
+      "description": "User-owned analyzed resume records."
+    },
+    "/users/{userId}/applications/{appId}": {
+      "schema": { "$ref": "#/entities/JobApplication" },
+      "description": "User-owned saved and tracked job applications."
+    },
+    "/users/{userId}/intelReports/{reportId}": {
+      "schema": { "$ref": "#/entities/MarketIntelReport" },
+      "description": "User-owned Google Search-grounded market intelligence briefs."
+    }
+  }
+}

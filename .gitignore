@@ -62,3 +62,8 @@ hirelogix.db*
 .Trashes
 ehthumbs.db
 Thumbs.db
+
+.aistudio/
+data/
+*.pem
+*service-account*.json
